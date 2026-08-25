@@ -6,8 +6,20 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- The estate shares one WinForms registration dialog; a WPF app
+         referencing it is less work than a second dialog to keep in step. -->
+    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>app-icon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Keep the assembly, drop the implicit global using: with ImplicitUsings
+         on, System.Windows.Forms and System.Drawing collide with WPF over
+         Application, Color and UserControl. The licensing code names its types
+         in full, so nothing existing has to change. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="MSCC.Tests\**" />
@@ -21,6 +33,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Pure managed Ed25519 for the licence check, so that this project and
+         the .NET Framework ones share one implementation. Pinned to 2.5.1
+         rather than the estate's 2.4.0: MailKit already pulls 2.5.1 in
+         transitively here, and asking for less is a downgrade NuGet refuses. -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.5.1" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="4.12.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="4.12.0" />
